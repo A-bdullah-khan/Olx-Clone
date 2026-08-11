@@ -1,0 +1,168 @@
+import { useState } from 'react'
+import { ChevronDown, MapPin, Search, User } from 'lucide-react'
+
+const POPULAR_LOCATIONS = [
+  'Bahawalpur',
+  'Faisalabad',
+  'Islamabad',
+  'Karachi',
+  'Lahore',
+  'Multan',
+  'Peshawar',
+  'Rawalpindi',
+]
+
+function LocationDropdown() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [selectedLocation, setSelectedLocation] = useState('Pakistan')
+
+  const filteredLocations = POPULAR_LOCATIONS.filter((location) =>
+    location.toLowerCase().includes(query.toLowerCase()),
+  )
+
+  function handleSelect(location) {
+    setSelectedLocation(location)
+    setQuery('')
+    setIsOpen(false)
+  }
+
+  return (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex items-center gap-1.5 border-y border-l border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+      >
+        <MapPin size={18} className="shrink-0 text-gray-500" />
+        <span className="max-w-[110px] truncate">{selectedLocation}</span>
+        <ChevronDown size={16} className="shrink-0 text-gray-500" />
+      </button>
+
+      {isOpen && (
+        <>
+          <button
+            type="button"
+            aria-label="Close location dropdown"
+            className="fixed inset-0 z-10 cursor-default"
+            onClick={() => setIsOpen(false)}
+          />
+          <div className="absolute left-0 top-full z-20 mt-1 w-72 rounded-md border border-gray-200 bg-white p-3 shadow-lg">
+            <div className="relative">
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="text"
+                autoFocus
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search your city"
+                className="w-full rounded-md border border-gray-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-olx focus:ring-1 focus:ring-olx"
+              />
+            </div>
+            <ul className="mt-2 max-h-56 overflow-y-auto">
+              {filteredLocations.map((location) => (
+                <li key={location}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(location)}
+                    className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    <MapPin size={14} className="shrink-0 text-gray-400" />
+                    {location}
+                  </button>
+                </li>
+              ))}
+              {filteredLocations.length === 0 && (
+                <li className="px-2 py-2 text-sm text-gray-400">No locations found</li>
+              )}
+            </ul>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+function SearchBar() {
+  const [searchTerm, setSearchTerm] = useState('')
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    // Wire this up to the search/results route once it exists.
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex min-w-0 flex-1 items-stretch">
+      <LocationDropdown />
+      <div className="flex min-w-0 flex-1 items-center border-y border-gray-300 bg-white px-3">
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          placeholder="Find Cars, Mobile Phones and more..."
+          className="w-full min-w-0 py-2.5 text-sm text-gray-700 placeholder-gray-400 outline-none"
+        />
+      </div>
+      <button
+        type="submit"
+        aria-label="Search"
+        className="flex shrink-0 items-center justify-center rounded-r-md border border-olx bg-olx px-4 text-white transition-colors hover:bg-olx-hover"
+      >
+        <Search size={20} />
+      </button>
+    </form>
+  )
+}
+
+function Navbar() {
+  return (
+    <header className="w-full border-b border-gray-200 bg-white">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+        <a href="/" className="flex shrink-0 items-center gap-1">
+          <span className="rounded-md bg-olx px-2 py-1 text-2xl font-extrabold italic text-olx-accent">
+            OLX
+          </span>
+        </a>
+
+        <div className="hidden flex-1 md:flex">
+          <SearchBar />
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-4">
+          <button
+            type="button"
+            className="hidden items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-olx sm:flex"
+          >
+            <User size={20} />
+            Login
+          </button>
+
+          <span className="hidden h-6 w-px bg-gray-300 sm:block" />
+
+          <button
+            type="button"
+            className="hidden rounded-md border border-olx px-4 py-2 text-sm font-semibold text-olx transition-colors hover:bg-olx hover:text-white sm:block"
+          >
+            Sign up
+          </button>
+
+          <button
+            type="button"
+            className="flex items-center gap-1.5 rounded-md bg-olx-accent px-4 py-2.5 text-sm font-bold text-olx-dark shadow-sm transition-colors hover:brightness-95"
+          >
+            <span className="text-lg leading-none">+</span> SELL
+          </button>
+        </div>
+      </div>
+
+      <div className="px-4 pb-3 md:hidden">
+        <SearchBar />
+      </div>
+    </header>
+  )
+}
+
+export default Navbar
