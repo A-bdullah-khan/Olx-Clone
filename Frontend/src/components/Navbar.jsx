@@ -1,23 +1,48 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronDown, MapPin, Search, User } from 'lucide-react'
-
-const POPULAR_LOCATIONS = [
-  'Bahawalpur',
-  'Faisalabad',
-  'Islamabad',
-  'Karachi',
-  'Lahore',
-  'Multan',
-  'Peshawar',
-  'Rawalpindi',
-]
+import { API_BASE_URL } from '../lib/api'
 
 function LocationDropdown() {
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [selectedLocation, setSelectedLocation] = useState('Pakistan')
+  const [locations, setLocations] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [hasError, setHasError] = useState(false)
 
-  const filteredLocations = POPULAR_LOCATIONS.filter((location) =>
+  useEffect(() => {
+    let isCancelled = false
+
+    async function fetchLocations() {
+      setIsLoading(true)
+      setHasError(false)
+      try {
+        const response = await fetch(`${API_BASE_URL}/locations/`)
+        if (!response.ok) throw new Error('Failed to fetch locations')
+        const data = await response.json()
+        if (isCancelled) return
+
+        const parentIds = new Set(data.map((location) => location.parent).filter(Boolean))
+        const cities = data
+          .filter((location) => location.parent !== null && !parentIds.has(location.id))
+          .map((location) => location.name)
+          .sort((a, b) => a.localeCompare(b))
+
+        setLocations(cities)
+      } catch {
+        if (!isCancelled) setHasError(true)
+      } finally {
+        if (!isCancelled) setIsLoading(false)
+      }
+    }
+
+    fetchLocations()
+    return () => {
+      isCancelled = true
+    }
+  }, [])
+
+  const filteredLocations = locations.filter((location) =>
     location.toLowerCase().includes(query.toLowerCase()),
   )
 
@@ -63,19 +88,25 @@ function LocationDropdown() {
               />
             </div>
             <ul className="mt-2 max-h-56 overflow-y-auto">
-              {filteredLocations.map((location) => (
-                <li key={location}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelect(location)}
-                    className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    <MapPin size={14} className="shrink-0 text-gray-400" />
-                    {location}
-                  </button>
-                </li>
-              ))}
-              {filteredLocations.length === 0 && (
+              {isLoading && <li className="px-2 py-2 text-sm text-gray-400">Loading locations…</li>}
+              {!isLoading && hasError && (
+                <li className="px-2 py-2 text-sm text-red-500">Couldn't load locations</li>
+              )}
+              {!isLoading &&
+                !hasError &&
+                filteredLocations.map((location) => (
+                  <li key={location}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(location)}
+                      className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      <MapPin size={14} className="shrink-0 text-gray-400" />
+                      {location}
+                    </button>
+                  </li>
+                ))}
+              {!isLoading && !hasError && filteredLocations.length === 0 && (
                 <li className="px-2 py-2 text-sm text-gray-400">No locations found</li>
               )}
             </ul>
