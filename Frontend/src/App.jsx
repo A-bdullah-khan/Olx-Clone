@@ -1,16 +1,72 @@
-import Navbar from './components/Navbar'
-import CategoryBar from './components/CategoryBar'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import RequireAuth from './components/RequireAuth'
+import HomePage from './pages/HomePage'
+import MyAdsPage from './pages/MyAdsPage'
+import FavoritesPage from './pages/FavoritesPage'
+import BlogPage from './pages/BlogPage'
+import OrdersAndBillingLayout from './pages/orders-and-billing/Layout'
+import OrdersPage from './pages/orders-and-billing/OrdersPage'
+import BillingPage from './pages/orders-and-billing/BillingPage'
+import AddressesPage from './pages/orders-and-billing/AddressesPage'
+import PackagesPage from './pages/orders-and-billing/PackagesPage'
+import SettingsLayout from './pages/settings/Layout'
+import PrivacyPage from './pages/settings/PrivacyPage'
+import NotificationsPage from './pages/settings/NotificationsPage'
+import SearchResultsPage from './pages/SearchResultsPage'
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Navbar />
-      <CategoryBar />
-
-      <main className="mx-auto max-w-7xl px-4 py-8">
-        {/* Feed / listings go here as the app grows */}
-      </main>
-    </div>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route
+          path="myads"
+          element={
+            <RequireAuth>
+              <MyAdsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="favorites"
+          element={
+            <RequireAuth>
+              <FavoritesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="orders-and-billing"
+          element={
+            <RequireAuth>
+              <OrdersAndBillingLayout />
+            </RequireAuth>
+          }
+        >
+          <Route index element={<Navigate to="orders" replace />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="billing" element={<BillingPage />} />
+          <Route path="addresses" element={<AddressesPage />} />
+          <Route path="packages" element={<PackagesPage />} />
+        </Route>
+        <Route
+          path="settings"
+          element={
+            <RequireAuth>
+              <SettingsLayout />
+            </RequireAuth>
+          }
+        >
+          <Route index element={<Navigate to="privacy" replace />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+        </Route>
+        <Route path="blog" element={<BlogPage />} />
+        <Route path="search" element={<SearchResultsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
 
