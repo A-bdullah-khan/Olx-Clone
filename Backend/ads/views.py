@@ -1,10 +1,12 @@
 from django.db.models import Q
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
-from .models import Ad
-from .serializers import AdSerializer
+from .models import Ad, AdImage
+from .serializers import AdCreateSerializer, AdSerializer
 
 
 class AdSearchPagination(PageNumberPagination):
@@ -23,7 +25,9 @@ class AdSearchView(generics.ListAPIView):
     pagination_class = AdSearchPagination
 
     def get_queryset(self):
-        queryset = Ad.objects.filter(status=Ad.STATUS_ACTIVE).select_related("category", "location")
+        queryset = Ad.objects.filter(status=Ad.STATUS_ACTIVE).select_related(
+            "category", "subcategory", "location"
+        ).prefetch_related("images")
         params = self.request.query_params
 
         q = params.get("q", "").strip()
@@ -60,6 +64,25 @@ class AdSearchView(generics.ListAPIView):
             return None
 
 
+class AdCreateView(generics.CreateAPIView):
+    """POST /api/ads/create/ - post a new ad with attributes and photos (multipart/form-data)."""
+
+    serializer_class = AdCreateSerializer
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ad = serializer.save(user=request.user)
+
+        for index, image in enumerate(request.FILES.getlist("images")):
+            AdImage.objects.create(ad=ad, image=image, is_cover=(index == 0))
+
+        output = AdSerializer(ad, context=self.get_serializer_context())
+        return Response(output.data, status=status.HTTP_201_CREATED)
+
+
 class MyAdsView(generics.ListAPIView):
     """GET /api/ads/my-ads/ - ads posted by the authenticated user."""
 
@@ -67,7 +90,11 @@ class MyAdsView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Ad.objects.filter(owner=self.request.user).select_related("category", "location")
+        return (
+            Ad.objects.filter(user=self.request.user)
+            .select_related("category", "subcategory", "location")
+            .prefetch_related("images")
+        )
 
 
 class FavoritesView(generics.ListAPIView):
@@ -79,6 +106,7 @@ class FavoritesView(generics.ListAPIView):
     def get_queryset(self):
         return (
             Ad.objects.filter(favorited_by__user=self.request.user)
-            .select_related("category", "location")
+            .select_related("category", "subcategory", "location")
+            .prefetch_related("images")
             .order_by("-favorited_by__created_at")
         )

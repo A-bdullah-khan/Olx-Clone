@@ -13,10 +13,10 @@ import {
   Tag,
   User,
 } from 'lucide-react'
-import { API_BASE_URL } from '../lib/api'
 import AuthModal from './AuthModal'
 import AvatarBadge from './AvatarBadge'
 import { useAuth } from '../context/AuthContext'
+import { useCities } from '../lib/useCities'
 
 const ACCOUNT_LINKS = [
   { label: 'My Ads', to: '/myads', icon: Tag },
@@ -95,41 +95,8 @@ function AccountDropdown({ user, onLogout }) {
 function LocationDropdown({ value, onChange }) {
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [locations, setLocations] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [hasError, setHasError] = useState(false)
-
-  useEffect(() => {
-    let isCancelled = false
-
-    async function fetchLocations() {
-      setIsLoading(true)
-      setHasError(false)
-      try {
-        const response = await fetch(`${API_BASE_URL}/locations/`)
-        if (!response.ok) throw new Error('Failed to fetch locations')
-        const data = await response.json()
-        if (isCancelled) return
-
-        const parentIds = new Set(data.map((location) => location.parent).filter(Boolean))
-        const cities = data
-          .filter((location) => location.parent !== null && !parentIds.has(location.id))
-          .map((location) => location.name)
-          .sort((a, b) => a.localeCompare(b))
-
-        setLocations(cities)
-      } catch {
-        if (!isCancelled) setHasError(true)
-      } finally {
-        if (!isCancelled) setIsLoading(false)
-      }
-    }
-
-    fetchLocations()
-    return () => {
-      isCancelled = true
-    }
-  }, [])
+  const { cities, isLoading, hasError } = useCities()
+  const locations = cities.map((city) => city.name)
 
   const filteredLocations = locations.filter((location) =>
     location.toLowerCase().includes(query.toLowerCase()),
@@ -287,12 +254,12 @@ function Navbar() {
             </>
           )}
 
-          <button
-            type="button"
+          <Link
+            to="/post"
             className="flex items-center gap-1.5 rounded-md bg-olx-accent px-4 py-2.5 text-sm font-bold text-olx-dark shadow-sm transition-colors hover:brightness-95"
           >
             <span className="text-lg leading-none">+</span> SELL
-          </button>
+          </Link>
         </div>
       </div>
 

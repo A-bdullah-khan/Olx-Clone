@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
-from catalog.models import Category, Location
+from catalog.models import Brand, Category, Location
 
 # Pakistan -> Province -> Cities. Includes every city referenced by the
 # frontend's Navbar location dropdown, plus a couple more per province.
@@ -48,7 +48,14 @@ CATEGORIES = [
     {
         "name": "Electronics & Home Appliances",
         "icon_name": "Tv",
-        "subcategories": ["TVs", "Fridges & Freezers", "Air Conditioners", "Cameras", "Computers"],
+        "subcategories": [
+            "TVs, Video & Audio",
+            "Fridges & Freezers",
+            "Air Conditioners",
+            "Cameras",
+            "Computers & Laptops",
+            "Generators & Power Solutions",
+        ],
     },
     {
         "name": "Jobs",
@@ -93,16 +100,55 @@ CATEGORIES = [
 ]
 
 
+# Brands offered per leaf subcategory on the "Post Your Ad" form. Subcategories not
+# listed here simply have no seeded brands, so the frontend hides the Brand field entirely.
+SUBCATEGORY_BRANDS = {
+    "Mobile Phones": [
+        "Apple", "Samsung", "Xiaomi", "Vivo", "Oppo", "Realme", "Infinix", "Tecno",
+        "OnePlus", "Google", "Nokia", "Motorola", "Huawei", "Honor", "ZTE", "Nothing", "Other",
+    ],
+    "Tablets": [
+        "Apple", "Samsung", "Lenovo", "Huawei", "Xiaomi", "Amazon", "Microsoft", "Alcatel", "Other",
+    ],
+    "Smart Watches": [
+        "Apple", "Samsung", "Xiaomi / Redmi", "Huawei", "Amazfit", "Haylou",
+        "Audionic", "Ronin", "Yolo", "Faster", "Other",
+    ],
+    "Accessories": [
+        "Anker", "Baseus", "Samsung", "Apple", "Joyroom", "Ronin", "Audionic", "Faster", "Ugreen", "Other",
+    ],
+    "Computers & Laptops": [
+        "Dell", "HP", "Lenovo", "Apple", "Asus", "Acer", "MSI", "Samsung", "Toshiba", "Other",
+    ],
+    "TVs, Video & Audio": [
+        "TCL", "Samsung", "LG", "Sony", "EcoStar", "Haier", "Orient", "Panasonic", "Hisense", "Other",
+    ],
+    "Generators & Power Solutions": [
+        "Homage", "Inverex", "Crown", "EcoStar", "Honda", "Yamaha", "Other",
+    ],
+    "Cars": [
+        "Toyota", "Honda", "Suzuki", "Hyundai", "Kia", "Nissan", "Mitsubishi", "Audi",
+        "BMW", "Mercedes-Benz", "MG", "Changan", "Haval", "Other",
+    ],
+    "Motorcycles": [
+        "Honda", "Yamaha", "Suzuki", "Unique", "Super Power", "Road Prince",
+        "United", "Hi-Speed", "Crown", "Other",
+    ],
+}
+
+
 class Command(BaseCommand):
-    help = "Seed the database with Pakistani locations and the OLX-clone UI categories."
+    help = "Seed the database with Pakistani locations, categories, and subcategory brands."
 
     def handle(self, *args, **options):
         locations_created = self.seed_locations()
         categories_created = self.seed_categories()
+        brands_created = self.seed_brands()
         self.stdout.write(
             self.style.SUCCESS(
                 f"Seed complete: {locations_created} locations, "
-                f"{categories_created} categories (including subcategories)."
+                f"{categories_created} categories (including subcategories), "
+                f"{brands_created} brands."
             )
         )
 
@@ -152,6 +198,22 @@ class Command(BaseCommand):
                     name=sub_name,
                     parent=parent,
                     defaults={"slug": slugify(sub_name), "order": sub_order},
+                )
+                created += int(was_created)
+        return created
+
+    def seed_brands(self):
+        created = 0
+        for subcategory_name, brand_names in SUBCATEGORY_BRANDS.items():
+            subcategory = Category.objects.filter(name=subcategory_name, parent__isnull=False).first()
+            if not subcategory:
+                continue
+
+            for order, brand_name in enumerate(brand_names):
+                _, was_created = Brand.objects.get_or_create(
+                    subcategory=subcategory,
+                    slug=slugify(brand_name),
+                    defaults={"name": brand_name, "order": order},
                 )
                 created += int(was_created)
         return created

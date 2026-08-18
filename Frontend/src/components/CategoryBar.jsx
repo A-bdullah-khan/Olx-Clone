@@ -1,71 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  Baby,
-  BookOpen,
-  Briefcase,
-  Building2,
-  Car,
-  ChevronDown,
-  Dog,
-  Grid3x3,
-  Shirt,
-  Smartphone,
-  Sofa,
-  Tag,
-  Tv,
-  Wrench,
-} from 'lucide-react'
-import { API_BASE_URL } from '../lib/api'
-
-const CATEGORY_ICONS = {
-  Baby,
-  BookOpen,
-  Briefcase,
-  Building2,
-  Car,
-  Dog,
-  Shirt,
-  Smartphone,
-  Sofa,
-  Tv,
-  Wrench,
-}
-
-function getCategoryIcon(iconName) {
-  return CATEGORY_ICONS[iconName] || Tag
-}
-
-function useCategories() {
-  const [categories, setCategories] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [hasError, setHasError] = useState(false)
-
-  useEffect(() => {
-    let isCancelled = false
-
-    async function fetchCategories() {
-      setIsLoading(true)
-      setHasError(false)
-      try {
-        const response = await fetch(`${API_BASE_URL}/categories/`)
-        if (!response.ok) throw new Error('Failed to fetch categories')
-        const data = await response.json()
-        if (!isCancelled) setCategories(data)
-      } catch {
-        if (!isCancelled) setHasError(true)
-      } finally {
-        if (!isCancelled) setIsLoading(false)
-      }
-    }
-
-    fetchCategories()
-    return () => {
-      isCancelled = true
-    }
-  }, [])
-
-  return { categories, isLoading, hasError }
-}
+import { ChevronDown, Grid3x3 } from 'lucide-react'
+import { getCategoryIcon } from '../lib/categoryIcons'
+import { useCategories } from '../lib/useCategories'
 
 function MegaMenu({ categories, onSelect }) {
   const [activeIndex, setActiveIndex] = useState(0)

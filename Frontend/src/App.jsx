@@ -14,10 +14,25 @@ import SettingsLayout from './pages/settings/Layout'
 import PrivacyPage from './pages/settings/PrivacyPage'
 import NotificationsPage from './pages/settings/NotificationsPage'
 import SearchResultsPage from './pages/SearchResultsPage'
+import PostLayout from './pages/post/PostLayout'
+import CategorySelectorPage from './pages/post/CategorySelectorPage'
+import PostAttributesPage from './pages/post/PostAttributesPage'
 
 function App() {
   return (
     <Routes>
+      <Route
+        path="post"
+        element={
+          <RequireAuth>
+            <PostLayout />
+          </RequireAuth>
+        }
+      >
+        <Route index element={<CategorySelectorPage />} />
+        <Route path="attributes" element={<PostAttributesPage />} />
+      </Route>
+
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route

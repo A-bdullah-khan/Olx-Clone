@@ -32,7 +32,10 @@ function refreshAccessToken() {
 }
 
 function rawFetch(path, options, token) {
-  const headers = { 'Content-Type': 'application/json', ...options.headers }
+  // FormData needs the browser to set its own multipart boundary in Content-Type -
+  // forcing application/json here would silently break file uploads.
+  const isFormData = options.body instanceof FormData
+  const headers = { ...(isFormData ? {} : { 'Content-Type': 'application/json' }), ...options.headers }
   if (token) headers.Authorization = `Bearer ${token}`
   return fetch(`${API_BASE_URL}${path}`, { ...options, headers })
 }

@@ -1,13 +1,19 @@
 from django.contrib import admin
 
-from .models import Ad, Favorite
+from .models import Ad, AdImage, Favorite
+
+
+class AdImageInline(admin.TabularInline):
+    model = AdImage
+    extra = 0
 
 
 @admin.register(Ad)
 class AdAdmin(admin.ModelAdmin):
-    list_display = ("title", "owner", "price", "status", "category", "location", "created_at")
-    list_filter = ("status", "category", "location")
-    search_fields = ("title", "owner__email", "owner__phone_number")
+    list_display = ("title", "user", "price", "condition", "status", "category", "subcategory", "created_at")
+    list_filter = ("status", "condition", "category", "subcategory", "location")
+    search_fields = ("title", "user__email", "user__phone_number")
+    inlines = [AdImageInline]
 
 
 @admin.register(Favorite)

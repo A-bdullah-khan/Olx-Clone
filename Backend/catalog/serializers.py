@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Category, Location
+from .models import Brand, Category, Location
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -22,3 +22,9 @@ class LocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Location
         fields = ["id", "name", "slug", "parent", "parent_name"]
+
+
+class BrandSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Brand
+        fields = ["id", "name", "slug"]

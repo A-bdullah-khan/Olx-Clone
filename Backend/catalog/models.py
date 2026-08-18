@@ -52,3 +52,21 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Brand(models.Model):
+    """A brand offered under a leaf subcategory, e.g. Apple under Mobile Phones."""
+
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=120)
+    subcategory = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="brands")
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "name"]
+        constraints = [
+            models.UniqueConstraint(fields=["subcategory", "slug"], name="unique_brand_slug_per_subcategory")
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.subcategory.name})"
