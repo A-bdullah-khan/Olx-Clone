@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { PackageX } from 'lucide-react'
 import EmptyState from '../../components/EmptyState'
-import { apiFetch } from '../../lib/apiClient'
+import { fetchOrders } from '../../api/userApi'
 
 function OrdersPage() {
   const [orders, setOrders] = useState([])
 
   useEffect(() => {
     let isCancelled = false
-    apiFetch('/orders/')
+    fetchOrders()
       .then((data) => {
         if (!isCancelled) setOrders(data)
       })

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { apiFetch } from '../lib/apiClient'
+import { createAddress } from '../api/userApi'
 
 const initialForm = {
   full_name: '',
@@ -43,7 +43,7 @@ function AddressFormModal({ isOpen, onClose, onCreated }) {
     event.preventDefault()
     setIsSubmitting(true)
     try {
-      const address = await apiFetch('/addresses/', { method: 'POST', body: JSON.stringify(form) })
+      const address = await createAddress(form)
       onCreated?.(address)
       handleClose()
     } catch (error) {

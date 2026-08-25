@@ -1,6 +1,6 @@
-import { API_BASE_URL } from './api'
-import { clearAuthSession, getAccessToken, getRefreshToken, setAccessToken } from './auth'
+import { clearAuthSession, getAccessToken, getRefreshToken, setAccessToken } from '../lib/auth'
 
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
 export const UNAUTHORIZED_EVENT = 'auth:unauthorized'
 
 let refreshPromise = null
@@ -40,6 +40,7 @@ function rawFetch(path, options, token) {
   return fetch(`${API_BASE_URL}${path}`, { ...options, headers })
 }
 
+/** Central fetch wrapper: attaches the JWT access token, retries once on 401 via silent refresh. */
 export async function apiFetch(path, options = {}) {
   let token = getAccessToken()
   let response = await rawFetch(path, options, token)
@@ -69,4 +70,9 @@ export async function apiFetch(path, options = {}) {
   }
 
   return data
+}
+
+/** Strips API_BASE_URL off a DRF absolute pagination URL (`next`/`previous`) so it can be re-passed to apiFetch. */
+export function toRelativePath(absoluteUrl) {
+  return absoluteUrl.startsWith(API_BASE_URL) ? absoluteUrl.slice(API_BASE_URL.length) : absoluteUrl
 }

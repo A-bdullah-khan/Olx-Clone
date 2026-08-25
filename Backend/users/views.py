@@ -1,5 +1,5 @@
+import logging
 import os
-import traceback
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -23,6 +23,7 @@ from .serializers import (
 from .utils import get_identifier_field
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 def issue_tokens_for_user(user):
@@ -58,7 +59,9 @@ def dispatch_otp(user, identifier):
     # Terminal visibility during development, regardless of delivery channel.
     print(f"=== OTP CODE FOR {identifier}: {otp.otp_code} ===")
 
-    message = f"Your verification code is {otp.otp_code}. It expires in {settings.OTP_EXPIRY_MINUTES} minutes."
+    message = (
+        f"Your verification code is {otp.otp_code}. It expires in {settings.OTP_EXPIRY_MINUTES} minutes."
+    )
     if user.email:
         send_mail(
             subject="Your verification code",
@@ -241,10 +244,10 @@ class GoogleAuthView(APIView):
                 clock_skew_in_seconds=10,
             )
         except Exception as e:  # broad on purpose - surfaces the real failure reason while debugging
-            print("--- GOOGLE VERIFICATION ERROR ---")
-            print("Exception:", str(e))
-            traceback.print_exc()
-            return Response({"error": f"Token verification failed: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
+            logger.exception("Google token verification failed")
+            return Response(
+                {"error": f"Token verification failed: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST
+            )
 
         if idinfo.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
             return Response({"error": "Invalid Google token issuer."}, status=status.HTTP_400_BAD_REQUEST)

@@ -1,19 +1,20 @@
+import json
+from pathlib import Path
+
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
-from catalog.models import Brand, Category, Location
+from catalog.models import Brand, Category, City, Country, State
 
-# Pakistan -> Province -> Cities. Includes every city referenced by the
-# frontend's Navbar location dropdown, plus a couple more per province.
-LOCATIONS = {
-    "Pakistan": {
-        "Punjab": ["Lahore", "Faisalabad", "Rawalpindi", "Multan", "Bahawalpur"],
-        "Sindh": ["Karachi", "Hyderabad", "Sukkur"],
-        "Khyber Pakhtunkhwa": ["Peshawar", "Abbottabad", "Mardan"],
-        "Balochistan": ["Quetta", "Gwadar"],
-        "Islamabad Capital Territory": ["Islamabad"],
-    }
-}
+# Country -> State -> Cities, loaded from data/locations.json. Includes every city
+# referenced by the frontend's Navbar location dropdown, plus a couple more per state.
+LOCATIONS_FILE = Path(__file__).resolve().parent.parent.parent / "data" / "locations.json"
+
+
+def load_locations():
+    with open(LOCATIONS_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
 
 # Mirrors the MEGA_MENU_CATEGORIES structure in
 # frontend/src/components/CategoryBar.jsx, including lucide-react icon
@@ -29,10 +30,8 @@ CATEGORIES = [
         "icon_name": "Car",
         "subcategories": [
             "Cars",
-            "Motorcycles",
-            "Auto Parts & Accessories",
-            "Commercial Vehicles",
-            "Boats",
+            "Cars Accessories",
+            "Motorbikes",
         ],
     },
     {
@@ -104,41 +103,170 @@ CATEGORIES = [
 # listed here simply have no seeded brands, so the frontend hides the Brand field entirely.
 SUBCATEGORY_BRANDS = {
     "Mobile Phones": [
-        "Apple", "Samsung", "Xiaomi", "Vivo", "Oppo", "Realme", "Infinix", "Tecno",
-        "OnePlus", "Google", "Nokia", "Motorola", "Huawei", "Honor", "ZTE", "Nothing", "Other",
+        "Apple",
+        "Samsung",
+        "Xiaomi",
+        "Vivo",
+        "Oppo",
+        "Realme",
+        "Infinix",
+        "Tecno",
+        "OnePlus",
+        "Google",
+        "Nokia",
+        "Huawei",
+        "Nothing",
+        "Other",
     ],
     "Tablets": [
-        "Apple", "Samsung", "Lenovo", "Huawei", "Xiaomi", "Amazon", "Microsoft", "Alcatel", "Other",
+        "Apple",
+        "Samsung",
+        "Lenovo",
+        "Xiaomi",
+        "Huawei",
+        "Amazon",
+        "Microsoft",
+        "Other",
     ],
     "Smart Watches": [
-        "Apple", "Samsung", "Xiaomi / Redmi", "Huawei", "Amazfit", "Haylou",
-        "Audionic", "Ronin", "Yolo", "Faster", "Other",
+        "Apple",
+        "Samsung",
+        "Xiaomi / Redmi",
+        "Huawei",
+        "Amazfit",
+        "Haylou",
+        "Audionic",
+        "Ronin",
+        "Yolo",
+        "Faster",
+        "Other",
     ],
     "Accessories": [
-        "Anker", "Baseus", "Samsung", "Apple", "Joyroom", "Ronin", "Audionic", "Faster", "Ugreen", "Other",
+        "Anker",
+        "Baseus",
+        "Samsung",
+        "Apple",
+        "Joyroom",
+        "Ronin",
+        "Audionic",
+        "Faster",
+        "Ugreen",
+        "Other",
     ],
     "Computers & Laptops": [
-        "Dell", "HP", "Lenovo", "Apple", "Asus", "Acer", "MSI", "Samsung", "Toshiba", "Other",
+        "Dell",
+        "HP",
+        "Lenovo",
+        "Apple",
+        "Asus",
+        "Acer",
+        "MSI",
+        "Samsung",
+        "Toshiba",
+        "Other",
     ],
     "TVs, Video & Audio": [
-        "TCL", "Samsung", "LG", "Sony", "EcoStar", "Haier", "Orient", "Panasonic", "Hisense", "Other",
+        "TCL",
+        "Samsung",
+        "LG",
+        "Sony",
+        "EcoStar",
+        "Haier",
+        "Orient",
+        "Panasonic",
+        "Hisense",
+        "Other",
+    ],
+    "Cameras": [
+        "Canon",
+        "Nikon",
+        "Sony",
+        "Fujifilm",
+        "Panasonic (LUMIX)",
+        "Olympus",
+        "Leica",
+        "GoPro",
+        "DJI",
+        "Pentax",
+        "Sigma",
+        "Tamron",
+        "Other",
+    ],
+    "Fridges & Freezers": [
+        "Haier",
+        "Dawlance",
+        "Gree",
+        "PEL",
+        "Orient",
+        "Kenwood",
+        "Waves",
+        "LG",
+        "Samsung",
+        "Other",
+    ],
+    "Air Conditioners": [
+        "Haier",
+        "Dawlance",
+        "Gree",
+        "PEL",
+        "Orient",
+        "Kenwood",
+        "Waves",
+        "LG",
+        "Samsung",
+        "Other",
     ],
     "Generators & Power Solutions": [
-        "Homage", "Inverex", "Crown", "EcoStar", "Honda", "Yamaha", "Other",
+        "Homage",
+        "Inverex",
+        "Crown",
+        "EcoStar",
+        "Honda",
+        "Yamaha",
+        "Other",
     ],
     "Cars": [
-        "Toyota", "Honda", "Suzuki", "Hyundai", "Kia", "Nissan", "Mitsubishi", "Audi",
-        "BMW", "Mercedes-Benz", "MG", "Changan", "Haval", "Other",
+        "Toyota",
+        "Honda",
+        "Suzuki",
+        "Hyundai",
+        "Kia",
+        "Nissan",
+        "MG",
+        "Changan",
+        "Haval",
+        "Proton",
+        "Audi",
+        "BMW",
+        "Mercedes-Benz",
+        "Other",
     ],
-    "Motorcycles": [
-        "Honda", "Yamaha", "Suzuki", "Unique", "Super Power", "Road Prince",
-        "United", "Hi-Speed", "Crown", "Other",
+    "Cars Accessories": [
+        "Pioneer",
+        "JBL",
+        "70mai",
+        "Baseus",
+        "Meguiar's",
+        "Formula 1",
+        "Other",
+    ],
+    "Motorbikes": [
+        "Honda",
+        "Yamaha",
+        "Suzuki",
+        "Unique",
+        "Super Power",
+        "Road Prince",
+        "United",
+        "Hi-Speed",
+        "Crown",
+        "Other",
     ],
 }
 
 
 class Command(BaseCommand):
-    help = "Seed the database with Pakistani locations, categories, and subcategory brands."
+    help = "Seed the database with countries/states/cities, categories, and subcategory brands."
 
     def handle(self, *args, **options):
         locations_created = self.seed_locations()
@@ -154,27 +282,24 @@ class Command(BaseCommand):
 
     def seed_locations(self):
         created = 0
-        for country_name, provinces in LOCATIONS.items():
-            country, was_created = Location.objects.get_or_create(
+        for country_name, country_data in load_locations().items():
+            country, was_created = Country.objects.get_or_create(
                 name=country_name,
-                parent=None,
-                defaults={"slug": slugify(country_name)},
+                defaults={"code": country_data["code"]},
             )
             created += int(was_created)
 
-            for province_name, cities in provinces.items():
-                province, was_created = Location.objects.get_or_create(
-                    name=province_name,
-                    parent=country,
-                    defaults={"slug": slugify(province_name)},
+            for state_name, cities in country_data["states"].items():
+                state, was_created = State.objects.get_or_create(
+                    name=state_name,
+                    country=country,
                 )
                 created += int(was_created)
 
                 for city_name in cities:
-                    _, was_created = Location.objects.get_or_create(
+                    _, was_created = City.objects.get_or_create(
                         name=city_name,
-                        parent=province,
-                        defaults={"slug": slugify(city_name)},
+                        state=state,
                     )
                     created += int(was_created)
         return created

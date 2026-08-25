@@ -20,19 +20,3 @@ class Address(models.Model):
 
     def __str__(self):
         return f"{self.full_name} - {self.city}"
-
-
-class PaymentMethod(models.Model):
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payment_methods")
-    card_holder_name = models.CharField(max_length=150)
-    brand = models.CharField(max_length=30, blank=True)
-    last4 = models.CharField(max_length=4)
-    expiry_month = models.PositiveSmallIntegerField()
-    expiry_year = models.PositiveSmallIntegerField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-
-    def __str__(self):
-        return f"{self.brand} •••• {self.last4}"

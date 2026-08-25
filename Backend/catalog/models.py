@@ -1,25 +1,40 @@
 from django.db import models
 
 
-class Location(models.Model):
-    """Self-referencing location tree, e.g. Pakistan -> Punjab -> Lahore."""
-
+class Country(models.Model):
     name = models.CharField(max_length=100)
-    slug = models.SlugField(max_length=120)
-    parent = models.ForeignKey(
-        "self",
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True,
-        related_name="children",
-    )
+    code = models.CharField(max_length=5, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class State(models.Model):
+    name = models.CharField(max_length=100)
+    country = models.ForeignKey(Country, on_delete=models.CASCADE, related_name="states")
 
     class Meta:
         ordering = ["name"]
         constraints = [
-            models.UniqueConstraint(
-                fields=["parent", "slug"], name="unique_location_slug_per_parent"
-            )
+            models.UniqueConstraint(fields=["country", "name"], name="unique_state_name_per_country")
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class City(models.Model):
+    name = models.CharField(max_length=100)
+    state = models.ForeignKey(State, on_delete=models.CASCADE, related_name="cities")
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "cities"
+        constraints = [
+            models.UniqueConstraint(fields=["state", "name"], name="unique_city_name_per_state")
         ]
 
     def __str__(self):
@@ -45,9 +60,7 @@ class Category(models.Model):
         ordering = ["order", "name"]
         verbose_name_plural = "categories"
         constraints = [
-            models.UniqueConstraint(
-                fields=["parent", "slug"], name="unique_category_slug_per_parent"
-            )
+            models.UniqueConstraint(fields=["parent", "slug"], name="unique_category_slug_per_parent")
         ]
 
     def __str__(self):

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { GoogleLogin } from '@react-oauth/google'
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { googleAuth, loginUser, parseErrorPayload, registerUser, resendOtp, verifyOtp } from '../lib/auth'
+import { parseErrorPayload } from '../lib/auth'
+import { googleAuth, loginUser, registerUser, resendOtp, verifyOtp } from '../api/userApi'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_REGEX = /^\+?\d{10,15}$/

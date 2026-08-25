@@ -7,13 +7,14 @@ import FavoritesPage from './pages/FavoritesPage'
 import BlogPage from './pages/BlogPage'
 import OrdersAndBillingLayout from './pages/orders-and-billing/Layout'
 import OrdersPage from './pages/orders-and-billing/OrdersPage'
-import BillingPage from './pages/orders-and-billing/BillingPage'
 import AddressesPage from './pages/orders-and-billing/AddressesPage'
 import PackagesPage from './pages/orders-and-billing/PackagesPage'
 import SettingsLayout from './pages/settings/Layout'
 import PrivacyPage from './pages/settings/PrivacyPage'
 import NotificationsPage from './pages/settings/NotificationsPage'
 import SearchResultsPage from './pages/SearchResultsPage'
+import AdDetailPage from './pages/AdDetailPage'
+import ChatPage from './pages/chat/ChatPage'
 import PostLayout from './pages/post/PostLayout'
 import CategorySelectorPage from './pages/post/CategorySelectorPage'
 import PostAttributesPage from './pages/post/PostAttributesPage'
@@ -61,7 +62,6 @@ function App() {
         >
           <Route index element={<Navigate to="orders" replace />} />
           <Route path="orders" element={<OrdersPage />} />
-          <Route path="billing" element={<BillingPage />} />
           <Route path="addresses" element={<AddressesPage />} />
           <Route path="packages" element={<PackagesPage />} />
         </Route>
@@ -79,6 +79,15 @@ function App() {
         </Route>
         <Route path="blog" element={<BlogPage />} />
         <Route path="search" element={<SearchResultsPage />} />
+        <Route path="ad/:id" element={<AdDetailPage />} />
+        <Route
+          path="chats"
+          element={
+            <RequireAuth>
+              <ChatPage />
+            </RequireAuth>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

@@ -1,5 +1,3 @@
-import { API_BASE_URL } from './api'
-
 const ACCESS_TOKEN_KEY = 'olx_access_token'
 const REFRESH_TOKEN_KEY = 'olx_refresh_token'
 const USER_KEY = 'olx_user'
@@ -14,51 +12,6 @@ const FIELD_ALIASES = {
   non_field_errors: 'general',
   detail: 'general',
   error: 'general',
-}
-
-async function request(path, body) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-
-  const data = await response.json().catch(() => ({}))
-
-  if (!response.ok) {
-    const error = new Error(data.detail || 'Something went wrong. Please try again.')
-    error.payload = data
-    error.status = response.status
-    throw error
-  }
-
-  return data
-}
-
-export function registerUser({ firstName, lastName, email, phoneNumber, password }) {
-  return request('/auth/register/', {
-    first_name: firstName,
-    last_name: lastName,
-    email: email || undefined,
-    phone_number: phoneNumber || undefined,
-    password,
-  })
-}
-
-export function verifyOtp({ emailOrPhone, otpCode }) {
-  return request('/auth/verify-otp/', { email_or_phone: emailOrPhone, otp_code: otpCode })
-}
-
-export function resendOtp({ emailOrPhone }) {
-  return request('/auth/resend-otp/', { email_or_phone: emailOrPhone })
-}
-
-export function loginUser({ emailOrPhone, password }) {
-  return request('/auth/login/', { email_or_phone: emailOrPhone, password })
-}
-
-export function googleAuth({ token }) {
-  return request('/auth/google/', { token })
 }
 
 /** Flatten a DRF error payload ({ field: [msg] } or { detail: msg }) into UI-friendly keys. */

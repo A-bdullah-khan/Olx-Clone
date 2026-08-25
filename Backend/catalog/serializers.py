@@ -1,6 +1,7 @@
+from django.utils.text import slugify
 from rest_framework import serializers
 
-from .models import Brand, Category, Location
+from .models import Brand, Category, City
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -16,12 +17,19 @@ class CategorySerializer(serializers.ModelSerializer):
         return CategorySerializer(obj.children.all(), many=True).data
 
 
-class LocationSerializer(serializers.ModelSerializer):
-    parent_name = serializers.CharField(source="parent.name", read_only=True, default=None)
+class CitySerializer(serializers.ModelSerializer):
+    """`slug` is derived on the fly (City has no slug column) so the frontend's
+    slug-based city search/filtering keeps working unchanged."""
+
+    slug = serializers.SerializerMethodField()
+    state_name = serializers.CharField(source="state.name", read_only=True)
 
     class Meta:
-        model = Location
-        fields = ["id", "name", "slug", "parent", "parent_name"]
+        model = City
+        fields = ["id", "name", "slug", "state_name"]
+
+    def get_slug(self, obj):
+        return slugify(obj.name)
 
 
 class BrandSerializer(serializers.ModelSerializer):

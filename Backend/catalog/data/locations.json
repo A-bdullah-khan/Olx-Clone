@@ -1,0 +1,23 @@
+{
+  "Pakistan": {
+    "code": "PK",
+    "states": {
+      "Punjab": [
+        "Lahore",
+        "Faisalabad",
+        "Rawalpindi",
+        "Multan",
+        "Bahawalpur",
+        "Sialkot",
+        "Gujranwala",
+        "Sargodha",
+        "Gujrat",
+        "Sheikhupura"
+      ],
+      "Sindh": ["Karachi", "Hyderabad", "Sukkur", "Larkana"],
+      "Khyber Pakhtunkhwa": ["Peshawar", "Abbottabad", "Mardan", "Swat"],
+      "Balochistan": ["Quetta", "Gwadar", "Turbat"],
+      "Islamabad Capital Territory": ["Islamabad"]
+    }
+  }
+}

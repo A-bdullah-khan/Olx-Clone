@@ -3,8 +3,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Address, PaymentMethod
-from .serializers import AddressSerializer, PaymentMethodSerializer
+from .models import Address
+from .serializers import AddressSerializer
 
 
 class OrderListView(APIView):
@@ -27,13 +27,3 @@ class AddressListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
-
-
-class PaymentMethodListView(generics.ListAPIView):
-    """GET /api/payment-methods/ - the authenticated user's saved payment cards."""
-
-    serializer_class = PaymentMethodSerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return PaymentMethod.objects.filter(owner=self.request.user)

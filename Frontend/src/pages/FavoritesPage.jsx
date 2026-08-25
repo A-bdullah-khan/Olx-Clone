@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Heart } from 'lucide-react'
 import AdCard from '../components/AdCard'
 import EmptyState from '../components/EmptyState'
-import { apiFetch } from '../lib/apiClient'
+import { fetchFavorites } from '../api/userApi'
 
 function FavoritesPage() {
   const [ads, setAds] = useState([])
@@ -11,7 +11,7 @@ function FavoritesPage() {
   useEffect(() => {
     let isCancelled = false
 
-    apiFetch('/ads/favorites/')
+    fetchFavorites()
       .then((data) => {
         if (!isCancelled) setAds(data)
       })
@@ -27,8 +27,8 @@ function FavoritesPage() {
     }
   }, [])
 
-  function removeFromFavorites(adId) {
-    setAds((prev) => prev.filter((ad) => ad.id !== adId))
+  function handleFavoriteChange(adId, isFavorite) {
+    if (!isFavorite) setAds((prev) => prev.filter((ad) => ad.id !== adId))
   }
 
   return (
@@ -53,16 +53,7 @@ function FavoritesPage() {
             <AdCard
               key={ad.id}
               ad={ad}
-              overlay={
-                <button
-                  type="button"
-                  aria-label="Remove from favorites"
-                  onClick={() => removeFromFavorites(ad.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-olx shadow hover:bg-white"
-                >
-                  <Heart size={16} fill="currentColor" />
-                </button>
-              }
+              onFavoriteChange={(isFavorite) => handleFavoriteChange(ad.id, isFavorite)}
             />
           ))}
         </div>

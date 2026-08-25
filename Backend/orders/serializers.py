@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Address, PaymentMethod
+from .models import Address
 
 
 class AddressSerializer(serializers.ModelSerializer):
@@ -18,9 +18,3 @@ class AddressSerializer(serializers.ModelSerializer):
             "is_default",
             "created_at",
         ]
-
-
-class PaymentMethodSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = PaymentMethod
-        fields = ["id", "card_holder_name", "brand", "last4", "expiry_month", "expiry_year", "created_at"]

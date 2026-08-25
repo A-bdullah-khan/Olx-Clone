@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { clearAuthSession, getStoredUser, saveAuthSession } from '../lib/auth'
-import { UNAUTHORIZED_EVENT } from '../lib/apiClient'
+import { UNAUTHORIZED_EVENT } from '../api/apiClient'
 
 const AuthContext = createContext(null)
 

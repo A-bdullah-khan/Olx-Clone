@@ -1,38 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { SearchX } from 'lucide-react'
+import { SearchX, X } from 'lucide-react'
 import AdCard from '../components/AdCard'
 import EmptyState from '../components/EmptyState'
-import { API_BASE_URL } from '../lib/api'
-import { apiFetch } from '../lib/apiClient'
+import { fetchNextAdsPage, searchAds } from '../api/adsApi'
+import { useCategories } from '../lib/useCategories'
 
-function toRelativePath(absoluteUrl) {
-  return absoluteUrl.startsWith(API_BASE_URL) ? absoluteUrl.slice(API_BASE_URL.length) : absoluteUrl
-}
-
-function useTopLevelCategories() {
-  const [categories, setCategories] = useState([])
-
-  useEffect(() => {
-    let isCancelled = false
-    fetch(`${API_BASE_URL}/categories/`)
-      .then((response) => response.json())
-      .then((data) => {
-        if (!isCancelled) setCategories(data)
-      })
-      .catch(() => {
-        if (!isCancelled) setCategories([])
-      })
-    return () => {
-      isCancelled = true
-    }
-  }, [])
-
-  return categories
-}
+const SORT_OPTIONS = [
+  { value: '-created_at', label: 'Newest first' },
+  { value: 'price', label: 'Price: Low to High' },
+  { value: '-price', label: 'Price: High to Low' },
+]
 
 function FiltersSidebar({ searchParams, setSearchParams, categories }) {
   const activeCategory = searchParams.get('category') || ''
+  const ordering = searchParams.get('ordering') || SORT_OPTIONS[0].value
   const [minPrice, setMinPrice] = useState(searchParams.get('min_price') || '')
   const [maxPrice, setMaxPrice] = useState(searchParams.get('max_price') || '')
   const [condition, setCondition] = useState({ new: false, used: false })
@@ -59,9 +41,31 @@ function FiltersSidebar({ searchParams, setSearchParams, categories }) {
     setSearchParams(next)
   }
 
+  function selectOrdering(value) {
+    const next = new URLSearchParams(searchParams)
+    if (value && value !== SORT_OPTIONS[0].value) next.set('ordering', value)
+    else next.delete('ordering')
+    setSearchParams(next)
+  }
+
   return (
     <aside className="h-fit space-y-6 rounded-xl border border-gray-200 bg-white p-4">
       <section>
+        <h3 className="text-sm font-bold text-gray-900">Sort By</h3>
+        <select
+          value={ordering}
+          onChange={(event) => selectOrdering(event.target.value)}
+          className="mt-3 w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-700 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </section>
+
+      <section className="border-t border-gray-100 pt-4">
         <h3 className="text-sm font-bold text-gray-900">Price</h3>
         <form onSubmit={applyPriceFilter} className="mt-3 space-y-2">
           <div className="flex items-center gap-2">
@@ -142,9 +146,31 @@ function FiltersSidebar({ searchParams, setSearchParams, categories }) {
 
 function SearchResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const categories = useTopLevelCategories()
+  const { categories } = useCategories()
 
   const q = searchParams.get('q') || ''
+  const categoryParam = searchParams.get('category') || ''
+  const subcategoryParam = searchParams.get('subcategory') || ''
+
+  let activeFilterLabel = ''
+  if (subcategoryParam) {
+    for (const category of categories) {
+      const match = category.subcategories?.find((sub) => sub.slug === subcategoryParam)
+      if (match) {
+        activeFilterLabel = match.name
+        break
+      }
+    }
+  } else if (categoryParam) {
+    activeFilterLabel = categories.find((category) => category.slug === categoryParam)?.name || ''
+  }
+
+  function clearCategoryFilter() {
+    const next = new URLSearchParams(searchParams)
+    next.delete('category')
+    next.delete('subcategory')
+    setSearchParams(next)
+  }
 
   const [ads, setAds] = useState([])
   const [count, setCount] = useState(0)
@@ -156,7 +182,7 @@ function SearchResultsPage() {
     let isCancelled = false
     setIsLoading(true)
 
-    apiFetch(`/ads/?${searchParams.toString()}`)
+    searchAds(searchParams)
       .then((data) => {
         if (isCancelled) return
         setAds(data.results ?? [])
@@ -181,7 +207,7 @@ function SearchResultsPage() {
   function handleLoadMore() {
     if (!nextUrl) return
     setIsLoadingMore(true)
-    apiFetch(toRelativePath(nextUrl))
+    fetchNextAdsPage(nextUrl)
       .then((data) => {
         setAds((prev) => [...prev, ...(data.results ?? [])])
         setNextUrl(data.next)
@@ -194,25 +220,49 @@ function SearchResultsPage() {
       <FiltersSidebar searchParams={searchParams} setSearchParams={setSearchParams} categories={categories} />
 
       <div>
-        <h1 className="mb-4 text-lg font-bold text-gray-900">
-          {q ? (
-            <>
-              {count} result{count === 1 ? '' : 's'} for &ldquo;{q}&rdquo;
-            </>
-          ) : (
-            <>
-              {count} ad{count === 1 ? '' : 's'} found
-            </>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <h1 className="text-lg font-bold text-gray-900">
+            {q ? (
+              <>
+                {count} result{count === 1 ? '' : 's'} for &ldquo;{q}&rdquo;
+              </>
+            ) : (
+              <>
+                {count} ad{count === 1 ? '' : 's'} found
+              </>
+            )}
+          </h1>
+
+          {activeFilterLabel && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-olx/10 py-1 pl-3 pr-1.5 text-sm font-medium text-olx-dark">
+              {activeFilterLabel}
+              <button
+                type="button"
+                onClick={clearCategoryFilter}
+                aria-label="Clear category filter"
+                className="flex h-5 w-5 items-center justify-center rounded-full text-olx hover:bg-olx/10 hover:text-olx-dark"
+              >
+                <X size={13} />
+              </button>
+            </span>
           )}
-        </h1>
+        </div>
 
         {isLoading && <p className="text-sm text-gray-400">Searching…</p>}
 
         {!isLoading && ads.length === 0 && (
           <EmptyState
             icon={SearchX}
-            title={q ? `No results found for "${q}"` : 'No results found'}
+            title={
+              q
+                ? `No results found for "${q}"`
+                : activeFilterLabel
+                  ? 'No ads found in this category'
+                  : 'No results found'
+            }
             subtitle="Try adjusting your search or filters."
+            actionLabel={activeFilterLabel ? 'View All Ads' : undefined}
+            onAction={activeFilterLabel ? clearCategoryFilter : undefined}
           />
         )}
 

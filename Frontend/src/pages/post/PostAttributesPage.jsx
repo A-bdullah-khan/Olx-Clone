@@ -5,15 +5,13 @@ import Toggle from '../../components/Toggle'
 import { useAuth } from '../../context/AuthContext'
 import { useCategories } from '../../lib/useCategories'
 import { useCities } from '../../lib/useCities'
-import { apiFetch } from '../../lib/apiClient'
+import { useBrands } from '../../lib/useBrands'
+import { createAd } from '../../api/adsApi'
 
 const MAX_IMAGES = 11
 const TOTAL_SLOTS = 12
 const TITLE_MAX_LENGTH = 70
 const DESCRIPTION_MAX_LENGTH = 4096
-
-// Categories where a "Brand" doesn't make sense - the field is hidden for these.
-const NO_BRAND_CATEGORIES = ['Property for Rent', 'Property for Sale', 'Jobs', 'Services']
 
 function ImageUploader({ images, onAdd, onRemove }) {
   const inputRef = useRef(null)
@@ -93,6 +91,7 @@ function PostAttributesPage() {
 
   const { categories, isLoading: isLoadingCategories } = useCategories()
   const { cities, isLoading: isLoadingCities } = useCities()
+  const { brands, isLoading: isLoadingBrands } = useBrands(subcategoryId)
 
   const [images, setImages] = useState([])
   const [condition, setCondition] = useState('used')
@@ -114,6 +113,10 @@ function PostAttributesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
+
+  useEffect(() => {
+    setBrand('')
+  }, [subcategoryId])
 
   if (!categoryId || !subcategoryId) {
     return <Navigate to="/post" replace />
@@ -155,7 +158,7 @@ function PostAttributesPage() {
 
     setIsSubmitting(true)
     try {
-      await apiFetch('/ads/create/', { method: 'POST', body: formData })
+      await createAd(formData)
       navigate('/myads')
     } catch (error) {
       setErrors(error.payload || { general: 'Could not post your ad. Please try again.' })
@@ -223,19 +226,25 @@ function PostAttributesPage() {
               {errors.condition && <p className="mt-1 text-xs text-red-500">{errors.condition}</p>}
             </div>
 
-            {!NO_BRAND_CATEGORIES.includes(category?.name) && (
+            {(isLoadingBrands || brands.length > 0) && (
               <div>
                 <label htmlFor="brand" className="mb-1 block text-sm font-medium text-gray-700">
                   Brand
                 </label>
-                <input
+                <select
                   id="brand"
-                  type="text"
                   value={brand}
                   onChange={(event) => setBrand(event.target.value)}
-                  placeholder="Enter brand name"
-                  className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
-                />
+                  disabled={isLoadingBrands}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                >
+                  <option value="">{isLoadingBrands ? 'Loading…' : 'Select a brand'}</option>
+                  {brands.map((brandOption) => (
+                    <option key={brandOption.id} value={brandOption.name}>
+                      {brandOption.name}
+                    </option>
+                  ))}
+                </select>
                 {errors.brand && <p className="mt-1 text-xs text-red-500">{errors.brand}</p>}
               </div>
             )}

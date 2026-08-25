@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { MapPin, Star } from 'lucide-react'
 import AddressFormModal from '../../components/AddressFormModal'
 import EmptyState from '../../components/EmptyState'
-import { apiFetch } from '../../lib/apiClient'
+import { fetchAddresses } from '../../api/userApi'
 
 function AddressesPage() {
   const [addresses, setAddresses] = useState([])
@@ -11,7 +11,7 @@ function AddressesPage() {
 
   useEffect(() => {
     let isCancelled = false
-    apiFetch('/addresses/')
+    fetchAddresses()
       .then((data) => {
         if (!isCancelled) setAddresses(data)
       })

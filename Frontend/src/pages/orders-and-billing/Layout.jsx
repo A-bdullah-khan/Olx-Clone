@@ -4,7 +4,6 @@ const NAV_ITEMS = [
   { label: 'My Orders', to: '/orders-and-billing/orders' },
   { label: 'My Bought Packages', to: '/orders-and-billing/packages' },
   { label: 'My Addresses', to: '/orders-and-billing/addresses' },
-  { label: 'My Payment Options', to: '/orders-and-billing/billing' },
 ]
 
 function OrdersAndBillingLayout() {
