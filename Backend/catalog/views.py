@@ -10,17 +10,41 @@ CATEGORY_CACHE_KEY = "catalog:categories"
 CATEGORY_CACHE_TIMEOUT = 300  # seconds
 
 
+def _filter_by_state(queryset, value):
+    """Narrow cities to one state given either its numeric id or its name (case-insensitive)."""
+    value = value.strip()
+    if not value:
+        return queryset
+    if value.isdigit():
+        return queryset.filter(state_id=int(value))
+    return queryset.filter(state__name__iexact=value)
+
+
 class LocationListView(generics.ListAPIView):
-    """GET /api/locations/ - flat list of cities, optionally filtered with ?state=<id>."""
+    """GET /api/locations/ - flat list of cities.
+
+    Optional filters (combinable):
+      ?state=<id|name>   - cities in that state
+      ?parent=<id|name>  - alias of `state`, matching the frontend's fetchLocations()
+      ?type=city         - accepted for compatibility; any other type yields an empty list,
+                           since this endpoint only serves cities
+    Unknown or malformed values return an empty list rather than an error.
+    """
 
     serializer_class = CitySerializer
 
     def get_queryset(self):
-        queryset = City.objects.select_related("state").all()
+        params = self.request.query_params
+        queryset = City.objects.select_related("state")
 
-        state_id = self.request.query_params.get("state")
-        if state_id is not None:
-            queryset = queryset.filter(state_id=state_id)
+        location_type = params.get("type", "").strip()
+        if location_type and location_type.lower() != "city":
+            return queryset.none()
+
+        for key in ("state", "parent"):
+            value = params.get(key)
+            if value is not None:
+                queryset = _filter_by_state(queryset, value)
 
         return queryset
 

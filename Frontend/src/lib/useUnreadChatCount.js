@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { fetchUnreadCount } from '../api/chatApi'
 
 const POLL_INTERVAL_MS = 15000

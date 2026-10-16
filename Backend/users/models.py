@@ -1,4 +1,3 @@
-import random
 from datetime import timedelta
 
 from django.conf import settings
@@ -7,8 +6,7 @@ from django.db import models
 from django.utils import timezone
 
 from .managers import CustomUserManager
-
-OTP_LENGTH = 4
+from .utils import OTP_LENGTH
 
 
 class CustomUser(AbstractUser):
@@ -31,6 +29,7 @@ class OTPVerification(models.Model):
     otp_code = models.CharField(max_length=OTP_LENGTH)
     created_at = models.DateTimeField(auto_now_add=True)
     is_used = models.BooleanField(default=False)
+    failed_attempts = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ["-created_at"]
@@ -41,7 +40,3 @@ class OTPVerification(models.Model):
     def is_expired(self):
         lifetime = timedelta(minutes=settings.OTP_EXPIRY_MINUTES)
         return timezone.now() > self.created_at + lifetime
-
-    @staticmethod
-    def generate_code():
-        return f"{random.randint(0, 10**OTP_LENGTH - 1):0{OTP_LENGTH}d}"

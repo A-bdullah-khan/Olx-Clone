@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Databases & data dumps
+db.sqlite3
+datadump.json
+
+# Environment files
+.env
+.env.local
+!.env.example
+
+# Uploads & caches
+Backend/media/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node build artifacts
+Frontend/dist/
+Frontend/node_modules/

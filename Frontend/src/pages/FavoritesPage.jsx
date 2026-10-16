@@ -1,31 +1,11 @@
-import { useEffect, useState } from 'react'
 import { Heart } from 'lucide-react'
 import AdCard from '../components/AdCard'
 import EmptyState from '../components/EmptyState'
+import { useAsync } from '../hooks/useAsync'
 import { fetchFavorites } from '../api/userApi'
 
 function FavoritesPage() {
-  const [ads, setAds] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    let isCancelled = false
-
-    fetchFavorites()
-      .then((data) => {
-        if (!isCancelled) setAds(data)
-      })
-      .catch(() => {
-        if (!isCancelled) setAds([])
-      })
-      .finally(() => {
-        if (!isCancelled) setIsLoading(false)
-      })
-
-    return () => {
-      isCancelled = true
-    }
-  }, [])
+  const { data: ads, setData: setAds, loading: isLoading } = useAsync(fetchFavorites, [], { initialData: [] })
 
   function handleFavoriteChange(adId, isFavorite) {
     if (!isFavorite) setAds((prev) => prev.filter((ad) => ad.id !== adId))

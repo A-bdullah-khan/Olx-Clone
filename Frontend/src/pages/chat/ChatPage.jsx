@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { MessageCircle, Send } from 'lucide-react'
 import AdPhoto from '../../components/AdPhoto'
 import EmptyState from '../../components/EmptyState'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../hooks/useAuth'
 import { fetchConversations, fetchMessages, sendMessage as sendMessageApi } from '../../api/chatApi'
 
 const CONVERSATIONS_POLL_MS = 5000

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import AdPhoto from './AdPhoto'
 import FavoriteButton from './FavoriteButton'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { formatPrice } from '../lib/format'
 
 function AdCard({ ad, footer, overlay, onFavoriteChange }) {

@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 
 
 class Address(models.Model):
@@ -17,6 +17,16 @@ class Address(models.Model):
     class Meta:
         ordering = ["-created_at"]
         verbose_name_plural = "addresses"
+
+    def save(self, *args, **kwargs):
+        # A user may have only one default address: promoting this one demotes the rest
+        # in the same transaction so readers never observe two defaults.
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if self.is_default:
+                Address.objects.filter(owner=self.owner, is_default=True).exclude(pk=self.pk).update(
+                    is_default=False
+                )
 
     def __str__(self):
         return f"{self.full_name} - {self.city}"

@@ -4,6 +4,7 @@ import { SearchX, X } from 'lucide-react'
 import AdCard from '../components/AdCard'
 import EmptyState from '../components/EmptyState'
 import { fetchNextAdsPage, searchAds } from '../api/adsApi'
+import { useAsync } from '../hooks/useAsync'
 import { useCategories } from '../lib/useCategories'
 
 const SORT_OPTIONS = [
@@ -172,47 +173,25 @@ function SearchResultsPage() {
     setSearchParams(next)
   }
 
-  const [ads, setAds] = useState([])
-  const [count, setCount] = useState(0)
-  const [nextUrl, setNextUrl] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const search = useAsync(() => searchAds(searchParams), [searchParams])
+  // Keyed on searchParams too, so a page still loading for the previous search is discarded.
+  const nextPage = useAsync(fetchNextAdsPage, [searchParams], { immediate: false })
 
-  useEffect(() => {
-    let isCancelled = false
-    setIsLoading(true)
+  const isLoading = search.loading
+  const isLoadingMore = nextPage.loading
+  const ads = search.error ? [] : (search.data?.results ?? [])
+  const count = search.error ? 0 : (search.data?.count ?? 0)
+  const nextUrl = search.error ? null : (search.data?.next ?? null)
 
-    searchAds(searchParams)
-      .then((data) => {
-        if (isCancelled) return
-        setAds(data.results ?? [])
-        setCount(data.count ?? 0)
-        setNextUrl(data.next)
-      })
-      .catch(() => {
-        if (isCancelled) return
-        setAds([])
-        setCount(0)
-        setNextUrl(null)
-      })
-      .finally(() => {
-        if (!isCancelled) setIsLoading(false)
-      })
-
-    return () => {
-      isCancelled = true
-    }
-  }, [searchParams])
-
-  function handleLoadMore() {
+  async function handleLoadMore() {
     if (!nextUrl) return
-    setIsLoadingMore(true)
-    fetchNextAdsPage(nextUrl)
-      .then((data) => {
-        setAds((prev) => [...prev, ...(data.results ?? [])])
-        setNextUrl(data.next)
-      })
-      .finally(() => setIsLoadingMore(false))
+    const page = await nextPage.execute(nextUrl)
+    if (!page) return
+    search.setData((prev) => ({
+      ...prev,
+      results: [...(prev?.results ?? []), ...(page.results ?? [])],
+      next: page.next,
+    }))
   }
 
   return (

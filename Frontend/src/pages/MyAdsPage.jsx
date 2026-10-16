@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { PackageSearch, Trash2 } from 'lucide-react'
 import AdCard from '../components/AdCard'
 import EmptyState from '../components/EmptyState'
+import { useAsync } from '../hooks/useAsync'
 import { deleteAd, fetchMyAds, updateAdStatus } from '../api/adsApi'
 
 const STATUS_STYLES = {
@@ -29,29 +30,9 @@ function StatusBadge({ status }) {
 }
 
 function MyAdsPage() {
-  const [ads, setAds] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { data: ads, setData: setAds, loading: isLoading } = useAsync(fetchMyAds, [], { initialData: [] })
   const [deletingId, setDeletingId] = useState(null)
   const [updatingId, setUpdatingId] = useState(null)
-
-  useEffect(() => {
-    let isCancelled = false
-
-    fetchMyAds()
-      .then((data) => {
-        if (!isCancelled) setAds(data)
-      })
-      .catch(() => {
-        if (!isCancelled) setAds([])
-      })
-      .finally(() => {
-        if (!isCancelled) setIsLoading(false)
-      })
-
-    return () => {
-      isCancelled = true
-    }
-  }, [])
 
   async function handleDelete(adId) {
     setDeletingId(adId)

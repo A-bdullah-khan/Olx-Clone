@@ -6,7 +6,7 @@ import AvatarBadge from '../components/AvatarBadge'
 import EmptyState from '../components/EmptyState'
 import FavoriteButton from '../components/FavoriteButton'
 import { formatPrice } from '../lib/format'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import { fetchAdById } from '../api/adsApi'
 import { startConversation } from '../api/chatApi'
 
