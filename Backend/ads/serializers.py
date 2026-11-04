@@ -92,6 +92,20 @@ class AdCreateSerializer(serializers.ModelSerializer):
             "show_phone",
         ]
 
+    def validate_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Price cannot be negative.")
+        return value
+
+    def validate(self, attrs):
+        subcategory = attrs.get("subcategory")
+        category = attrs.get("category")
+        if subcategory and (not category or subcategory.parent_id != category.id):
+            raise serializers.ValidationError(
+                {"subcategory": "Subcategory does not belong to the selected category."}
+            )
+        return attrs
+
 
 class AdStatusUpdateSerializer(serializers.ModelSerializer):
     """The ad's owner may only toggle between Active and Sold - not Expired, which is system-managed."""

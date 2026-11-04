@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { User } from 'lucide-react'
 import AuthModal from './AuthModal'
 import SearchBar from './navbar/SearchBar'
@@ -34,6 +34,19 @@ function GuestActions({ onOpenAuth }) {
 function Navbar() {
   const { user, isAuthenticated, logout } = useAuth()
   const [authModalMode, setAuthModalMode] = useState(null) // null | 'login' | 'signup'
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  // Set by RequireAuth when a guest tries to open a page that prompts for login (e.g. + SELL).
+  const authRedirectTo = location.state?.authRedirectTo
+  const activeAuthMode = authModalMode ?? (authRedirectTo ? 'login' : null)
+
+  function closeAuthModal() {
+    setAuthModalMode(null)
+    if (authRedirectTo) {
+      navigate(isAuthenticated ? authRedirectTo : location.pathname, { replace: true, state: null })
+    }
+  }
 
   return (
     <header className="w-full border-b border-gray-200 bg-white">
@@ -69,9 +82,9 @@ function Navbar() {
       </div>
 
       <AuthModal
-        isOpen={authModalMode !== null}
-        onClose={() => setAuthModalMode(null)}
-        initialMode={authModalMode ?? 'signup'}
+        isOpen={activeAuthMode !== null}
+        onClose={closeAuthModal}
+        initialMode={activeAuthMode ?? 'signup'}
       />
     </header>
   )

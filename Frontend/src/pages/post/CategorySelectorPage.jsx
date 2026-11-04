@@ -82,7 +82,7 @@ function CategoryColumns({ categories, selectedCategory, onSelectCategory, onSel
 
 function CategorySelectorPage() {
   const navigate = useNavigate()
-  const { categories, isLoading } = useCategories()
+  const { categories, isLoading, retry } = useCategories()
   const [selectedCategory, setSelectedCategory] = useState(null)
 
   function handleSelectSubcategory(subcategory) {
@@ -93,7 +93,16 @@ function CategorySelectorPage() {
     <div className="mx-auto max-w-3xl">
       {isLoading && <p className="text-sm text-gray-400">Loading categories…</p>}
 
-      {!isLoading && !selectedCategory && (
+      {!isLoading && categories.length === 0 && (
+        <p role="alert" className="text-sm text-gray-600">
+          Could not load categories.{' '}
+          <button type="button" onClick={retry} className="font-semibold text-blue-600 hover:underline">
+            Try again
+          </button>
+        </p>
+      )}
+
+      {!isLoading && categories.length > 0 && !selectedCategory && (
         <CategoryGrid categories={categories} onSelect={setSelectedCategory} />
       )}
 

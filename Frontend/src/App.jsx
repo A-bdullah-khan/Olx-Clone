@@ -25,7 +25,7 @@ function App() {
       <Route
         path="post"
         element={
-          <RequireAuth>
+          <RequireAuth promptLogin>
             <PostLayout />
           </RequireAuth>
         }

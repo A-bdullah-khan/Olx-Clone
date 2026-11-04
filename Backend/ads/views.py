@@ -1,7 +1,10 @@
+from django import forms
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -114,10 +117,20 @@ class AdCreateView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        ad = serializer.save(user=request.user)
+        images = request.FILES.getlist("images")
 
-        for index, image in enumerate(request.FILES.getlist("images")):
-            AdImage.objects.create(ad=ad, image=image, is_cover=(index == 0))
+        # Reject unreadable photos (e.g. HEIC) up front with a field error the form can show.
+        for image in images:
+            try:
+                forms.ImageField().clean(image)
+            except DjangoValidationError as error:
+                raise ValidationError({"images": error.messages})
+
+        # All or nothing, so a failed upload can't leave a photo-less ad behind.
+        with transaction.atomic():
+            ad = serializer.save(user=request.user)
+            for index, image in enumerate(images):
+                AdImage.objects.create(ad=ad, image=image, is_cover=(index == 0))
 
         output = AdSerializer(ad, context=self.get_serializer_context())
         return Response(output.data, status=status.HTTP_201_CREATED)

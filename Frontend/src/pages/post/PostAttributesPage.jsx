@@ -98,6 +98,11 @@ function PostAttributesPage() {
     event.preventDefault()
     setErrors({})
 
+    if (Number(fields.price) < 0) {
+      setErrors({ price: 'Price cannot be negative.' })
+      return
+    }
+
     setIsSubmitting(true)
     try {
       await createAd(buildFormData())
